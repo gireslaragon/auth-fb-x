@@ -14,6 +14,12 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
   },
+  rateLimit: {
+    enabled: true, // par défaut, Better Auth ne limite qu'en production
+    customRules: {
+      "/phone-number/send-otp": { window: 60, max: 3 }, // 3 envois par minute
+    },
+  },
   socialProviders: {
     facebook: {
       clientId: process.env.FACEBOOK_CLIENT_ID!,
