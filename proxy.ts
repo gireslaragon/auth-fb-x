@@ -13,5 +13,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/profile/:path*"], // seules ces routes passent par le proxy
+  matcher: ["/profile/:path*", "/verify-phone/:path*"], // seules ces routes passent par le proxy
 };
