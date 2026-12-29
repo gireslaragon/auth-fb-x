@@ -14,6 +14,11 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
   },
+  user: {
+    deleteUser: {
+      enabled: true,
+    },
+  },
   rateLimit: {
     enabled: true, // par défaut, Better Auth ne limite qu'en production
     customRules: {
@@ -34,6 +39,7 @@ export const auth = betterAuth({
     accountLinking: {
       enabled: true,
       trustedProviders: ["facebook", "twitter"],
+      allowDifferentEmails: true,
     },
   },
   plugins: [

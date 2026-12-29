@@ -7,6 +7,8 @@ import { db } from "@/db";
 import { account } from "@/db/schema";
 import SignOutButton from "@/components/sign-out-button";
 import ProfilePhoneSection from "@/components/profile-phone-section";
+import LinkedAccounts from "@/components/linked-accounts";
+import DeleteAccount from "@/components/delete-account";
 
 async function ProfileCard() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -55,6 +57,8 @@ async function ProfileCard() {
         phoneNumber={user.phoneNumber ?? null}
       />
 
+      <LinkedAccounts linked={accounts.map((a) => a.providerId)} />
+
       <div className="mt-6 rounded-lg bg-slate-50 p-4 text-xs text-slate-500">
         <p>
           <span className="font-semibold">ID :</span> {user.id}
@@ -63,6 +67,10 @@ async function ProfileCard() {
 
       <div className="mt-6">
         <SignOutButton />
+      </div>
+
+      <div className="mt-3">
+        <DeleteAccount hasPassword={hasPassword} />
       </div>
     </div>
   );
