@@ -1,4 +1,5 @@
 import SocialButtons from "@/components/social-buttons";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -11,6 +12,26 @@ export default function Home() {
           Choisis un compte pour te connecter
         </p>
         <SocialButtons />
+        <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
+          <div className="h-px flex-1 bg-slate-200" />
+          ou
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        <div className="space-y-3">
+          <Link
+            href="/signin"
+            className="block w-full rounded-lg border border-slate-300 px-4 py-3 text-center font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            Se connecter avec mon email
+          </Link>
+          <Link
+            href="/signup"
+            className="block w-full text-center text-sm font-medium text-slate-900 underline"
+          >
+            Créer un compte
+          </Link>
+        </div>
       </div>
     </main>
   );
