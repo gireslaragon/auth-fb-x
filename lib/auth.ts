@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { phoneNumber } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 
@@ -9,6 +10,10 @@ export const auth = betterAuth({
     provider: "pg",
     schema,
   }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+  },
   socialProviders: {
     facebook: {
       clientId: process.env.FACEBOOK_CLIENT_ID!,
@@ -25,5 +30,15 @@ export const auth = betterAuth({
       trustedProviders: ["facebook", "twitter"],
     },
   },
-  plugins: [nextCookies()], // doit rester en dernier
+  plugins: [
+    phoneNumber({
+      otpLength: 6,
+      expiresIn: 300, // le code expire après 5 minutes
+      sendOTP: async ({ phoneNumber, code }) => {
+        // temporaire : on affiche le code dans le terminal
+        console.log(`[OTP] Code pour ${phoneNumber} : ${code}`);
+      },
+    }),
+    nextCookies(), // doit rester en dernier
+  ],
 });
