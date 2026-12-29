@@ -1,8 +1,12 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+import { db } from "@/db";
+import { account } from "@/db/schema";
 import SignOutButton from "@/components/sign-out-button";
+import ProfilePhoneSection from "@/components/profile-phone-section";
 
 async function ProfileCard() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -11,6 +15,19 @@ async function ProfileCard() {
   if (!session) redirect("/");
 
   const { user } = session;
+
+  // quels moyens de connexion cet utilisateur a-t-il ?
+  const accounts = await db
+    .select({ providerId: account.providerId })
+    .from(account)
+    .where(eq(account.userId, user.id));
+
+  const hasPassword = accounts.some((a) => a.providerId === "credential");
+
+  // compte créé par email : le numéro vérifié est obligatoire
+  if (hasPassword && !user.phoneNumberVerified) {
+    redirect("/verify-phone");
+  }
 
   return (
     <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
@@ -32,6 +49,11 @@ async function ProfileCard() {
           {user.email || "Aucun email fourni"}
         </p>
       </div>
+
+      <ProfilePhoneSection
+        verified={!!user.phoneNumberVerified}
+        phoneNumber={user.phoneNumber ?? null}
+      />
 
       <div className="mt-6 rounded-lg bg-slate-50 p-4 text-xs text-slate-500">
         <p>
