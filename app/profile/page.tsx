@@ -57,7 +57,10 @@ async function ProfileCard() {
         phoneNumber={user.phoneNumber ?? null}
       />
 
-      <LinkedAccounts linked={accounts.map((a) => a.providerId)} />
+      <LinkedAccounts
+        linked={accounts.map((a) => a.providerId)}
+        total={accounts.length}
+      />
 
       <div className="mt-6 rounded-lg bg-slate-50 p-4 text-xs text-slate-500">
         <p>
