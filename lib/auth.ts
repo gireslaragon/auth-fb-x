@@ -4,6 +4,9 @@ import { nextCookies } from "better-auth/next-js";
 import { phoneNumber } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { createAuthMiddleware, APIError } from "better-auth/api";
+import { eq } from "drizzle-orm";
+import { user as userTable } from "@/db/schema";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -23,7 +26,29 @@ export const auth = betterAuth({
     enabled: true, // par défaut, Better Auth ne limite qu'en production
     customRules: {
       "/phone-number/send-otp": { window: 60, max: 3 }, // 3 envois par minute
+      "/phone-number/verify": { window: 60, max: 5 },    // 5 essais de code par minute
     },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/phone-number/send-otp") return;
+
+      const phone = ctx.body?.phoneNumber;
+      if (typeof phone !== "string") return;
+
+      // le numéro n'est enregistré qu'une fois vérifié : s'il existe, il est pris
+      const [existing] = await db
+        .select({ id: userTable.id })
+        .from(userTable)
+        .where(eq(userTable.phoneNumber, phone))
+        .limit(1);
+
+      if (existing) {
+        throw new APIError("BAD_REQUEST", {
+          message: "Ce numéro est déjà utilisé par un autre compte.",
+        });
+      }
+    }),
   },
   socialProviders: {
     facebook: {

@@ -45,7 +45,11 @@ export default function PhoneVerification({ onVerified }: Props) {
 
         if (!check.ok) {
             setLoading(false);
-            setError("Impossible de vérifier le numéro. Réessaie.");
+            setError(
+                check.status === 429
+                    ? "Trop de tentatives, réessaie dans une minute."
+                    : "Impossible de vérifier le numéro. Réessaie."
+            );
             return;
         }
 
